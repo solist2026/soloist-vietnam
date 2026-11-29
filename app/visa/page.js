@@ -17,7 +17,7 @@ export default function VisaPage() {
     <div className="inner-page min-h-screen">
 
       {/* ══ 1. HERO ══ */}
-      <section className="bg-[#1A2535] pt-[88px] pb-12 px-4">
+      <section className="bg-[#1A2535] pt-24 md:pt-32 pb-12 px-4">
         <div className="max-w-2xl mx-auto text-center">
           <p className="text-orange-400 text-xs font-bold tracking-widest uppercase mb-4">ויזה לווייטנאם</p>
           <h1 className="text-4xl md:text-5xl font-black text-white leading-tight mb-4">
