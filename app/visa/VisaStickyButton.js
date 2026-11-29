@@ -61,7 +61,7 @@ export default function VisaStickyButton() {
           className="flex items-center justify-center gap-2 w-full bg-orange-500 hover:bg-orange-600 active:bg-orange-700 text-white font-bold rounded-2xl transition-colors"
           style={{ minHeight: '52px', fontSize: '1rem' }}
         >
-          <span>להגשת הוויזה שלי</span>
+          <span>מתחילים בקשה לוויזה</span>
           <span>←</span>
         </Link>
       </div>

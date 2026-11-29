@@ -21,10 +21,15 @@ export default function VisaPage() {
         <div className="max-w-2xl mx-auto text-center">
           <p className="text-orange-400 text-xs font-bold tracking-widest uppercase mb-4">ויזה לווייטנאם</p>
           <h1 className="text-4xl md:text-5xl font-black text-white leading-tight mb-4">
-            הגשנו ויזה לאלפי ישראלים.<br className="hidden md:block" /> ניגש יחד עם זה
+            ויזה לווייטנאם,<br className="hidden md:block" /> עם ליווי אישי בעברית
           </h1>
-          <p className="text-white/70 text-base md:text-lg leading-relaxed mb-6 max-w-xl mx-auto">
-            אתם ממלאים שאלון קצר, אנחנו מגישים, בודקים ומעדכנים. הוויזה מגיעה ל-PDF שלכם.
+          <p className="text-white/70 text-base md:text-lg leading-relaxed mb-4 max-w-xl mx-auto">
+            אתם מתכננים את הטיול, אנחנו נעזור עם הוויזה. נבדוק את הפרטים והמסמכים, נגיש עבורכם את הבקשה ונעדכן אתכם לאורך התהליך.
+          </p>
+
+          {/* Disclaimer */}
+          <p className="text-white/45 text-xs mb-6 max-w-md mx-auto leading-relaxed">
+            סוליסט הוא שירות פרטי להגשת בקשות. אישור הוויזה נתון להחלטת רשות ההגירה של וייטנאם.
           </p>
 
           {/* Price chips */}
@@ -48,7 +53,7 @@ export default function VisaPage() {
               className="inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 active:bg-orange-700 text-white font-bold px-8 py-4 rounded-2xl text-base transition-colors"
               style={{ minHeight: '52px' }}
             >
-              <span>להגשת הוויזה שלי</span>
+              <span>מתחילים בקשה לוויזה</span>
               <span>←</span>
             </Link>
             <a
@@ -65,7 +70,7 @@ export default function VisaPage() {
       {/* ══ 2. VISA TYPE CARDS ══ */}
       <section className="max-w-2xl mx-auto px-4 py-10">
         <h2 className="text-2xl font-black text-[#1A2535] mb-2 text-center">בחרו את סוג הוויזה</h2>
-        <p className="text-slate-500 text-sm text-center mb-6">שני הסוגים תקפים ל-90 יום ממועד הכניסה הראשונה</p>
+        <p className="text-slate-500 text-sm text-center mb-6">הוויזה תקפה לתקופה של עד 90 יום, בהתאם לתאריכים שאושרו בוויזה</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
           {/* Single entry */}
@@ -77,7 +82,7 @@ export default function VisaPage() {
             </div>
             <ul className="text-sm text-slate-600 space-y-1.5">
               <li className="flex items-start gap-2"><span className="text-green-500 mt-0.5 flex-shrink-0">✓</span> כניסה אחת לווייטנאם</li>
-              <li className="flex items-start gap-2"><span className="text-green-500 mt-0.5 flex-shrink-0">✓</span> תוקף 90 יום ממועד הכניסה</li>
+              <li className="flex items-start gap-2"><span className="text-green-500 mt-0.5 flex-shrink-0">✓</span> לתקופה של עד 90 יום, בהתאם לתאריכים שאושרו</li>
               <li className="flex items-start gap-2"><span className="text-green-500 mt-0.5 flex-shrink-0">✓</span> מתאים למי שנשאר בווייטנאם לאורך כל הטיול</li>
             </ul>
             <Link
@@ -93,18 +98,19 @@ export default function VisaPage() {
           {/* Multiple entry */}
           <div className="bg-[#1A2535] border border-[#1A2535] rounded-3xl p-6 flex flex-col gap-4 relative overflow-hidden">
             <div className="absolute top-4 left-4">
-              <span className="bg-orange-500 text-white text-xs font-bold px-2.5 py-1 rounded-full">מומלץ</span>
+              <span className="bg-orange-500 text-white text-xs font-bold px-2.5 py-1 rounded-xl leading-tight text-center block">
+                למי שמתכנן לצאת ולחזור
+              </span>
             </div>
-            <div>
+            <div className="mt-8">
               <div className="text-xs text-white/60 uppercase tracking-wide font-bold mb-1">כניסות מרובות</div>
               <div className="text-3xl font-black text-white">230 ₪</div>
               <div className="text-xs text-white/50 mt-1">כולל אגרה ממשלתית + שירות</div>
             </div>
             <ul className="text-sm text-white/80 space-y-1.5">
               <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5 flex-shrink-0">✓</span> כניסות ללא הגבלה לווייטנאם</li>
-              <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5 flex-shrink-0">✓</span> תוקף 90 יום ממועד הכניסה</li>
-              <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5 flex-shrink-0">✓</span> גמישות מלאה — ניתן לצאת ולחזור</li>
-              <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5 flex-shrink-0">✓</span> אידיאלי למסלולים עם קמבודיה, לאוס וכו'</li>
+              <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5 flex-shrink-0">✓</span> לתקופה של עד 90 יום, בהתאם לתאריכים שאושרו</li>
+              <li className="flex items-start gap-2"><span className="text-green-400 mt-0.5 flex-shrink-0">✓</span> אפשר לצאת מווייטנאם ולחזור אליה במהלך תקופת התוקף שאושרה</li>
             </ul>
             <Link
               href="/visa/apply?type=multiple"
@@ -125,7 +131,7 @@ export default function VisaPage() {
           <h2 className="text-xl font-black text-[#1A2535] text-center mb-6">למה להגיש דרכנו?</h2>
           <div className="grid grid-cols-2 gap-3">
             {[
-              { icon: "💬", title: "מענה בעברית", desc: "מלתחילה ועד קבלת הוויזה" },
+              { icon: "💬", title: "מענה בעברית", desc: "מתחילת התהליך ועד קבלת התשובה" },
               { icon: "✅", title: "בדיקה לפני ההגשה", desc: "אנחנו בודקים שהכל תקין לפני שמגישים" },
               { icon: "📋", title: "מעקב ועדכון", desc: "מעדכנים אתכם בכל שלב בתהליך" },
               { icon: "💰", title: "הכל כלול במחיר", desc: "אגרה ממשלתית + שירות, ללא הפתעות" },
@@ -146,9 +152,21 @@ export default function VisaPage() {
         <p className="text-slate-500 text-sm text-center mb-6">שלושה שלבים פשוטים</p>
         <div className="flex flex-col gap-4 mb-6">
           {[
-            { n: "1", title: "ממלאים שאלון", desc: "פרטים אישיים, תאריכי נסיעה וצילום דרכון. לוקח כ-5 דקות." },
-            { n: "2", title: "אנחנו מגישים", desc: "בודקים את הפרטים, מגישים לרשות ההגירה הווייטנאמית ומעדכנים אתכם." },
-            { n: "3", title: "מקבלים PDF", desc: "הוויזה מגיעה לכתובת המייל שלכם. מדפיסים ונוסעים." },
+            {
+              n: "1",
+              title: "ממלאים שאלון ומצרפים מסמכים",
+              desc: "פרטים אישיים, מסמכי הדרכון ותאריכי הנסיעה. לוקח כ-5 דקות.",
+            },
+            {
+              n: "2",
+              title: "אנחנו בודקים ומגישים",
+              desc: "נבדוק את הפרטים והמסמכים. אם תידרש השלמה, ניצור איתכם קשר לפני ההגשה. לאחר אישורנו, נגיש לרשות ההגירה הווייטנאמית.",
+            },
+            {
+              n: "3",
+              title: "מתקבלת תשובת הרשות",
+              desc: "נעדכן אתכם בתשובת רשות ההגירה. אם הבקשה תאושר, נשלח את הוויזה למייל כקובץ PDF.",
+            },
           ].map((step) => (
             <div key={step.n} className="flex items-start gap-4">
               <div className="flex-shrink-0 w-9 h-9 rounded-full bg-orange-500 text-white font-black text-base flex items-center justify-center">
@@ -162,9 +180,25 @@ export default function VisaPage() {
           ))}
         </div>
 
+        {/* After-approval tip */}
+        <div className="bg-sky-50 border border-sky-200 rounded-2xl p-4 text-sm text-sky-800 mb-4">
+          <span className="font-bold">📋 לאחר קבלת הוויזה:</span> בדקו שהפרטים והתאריכים נכונים והדפיסו עותק לנסיעה.
+        </div>
+
         {/* Timing box */}
         <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm text-amber-800">
-          <span className="font-bold">⏱️ זמן טיפול:</span> שני ימי עסקים מרגע קבלת התשלום וכל הפרטים התקינים. לאחר מכן, רשות ההגירה הווייטנאמית בוחנת את הבקשה — זמן זה נוסף. <strong>מומלץ להגיש לפחות שבועיים לפני הטיסה.</strong> הטיסה קרובה? <a href={WHATSAPP_HREF} className="underline font-bold">פנו אלינו לפני ביצוע התשלום.</a>
+          <p className="font-bold mb-2">⏱️ זמני טיפול</p>
+          <p className="mb-2">
+            נבדוק ונגיש את הבקשה בתוך <strong>שני ימי עסקים</strong> מקבלת התשלום וכל הפרטים והמסמכים התקינים. אם תידרש השלמה, ניצור איתכם קשר לפני ההגשה.
+          </p>
+          <p className="text-amber-700 text-xs mb-2">ימי העסקים של סוליסט: ראשון–חמישי, למעט ערבי חג וחגים בישראל.</p>
+          <p className="mb-2">
+            לאחר ההגשה מתחיל הטיפול של רשות ההגירה בווייטנאם. זמן זה נוסף לזמן הבדיקה וההגשה שלנו, כפוף לימי העבודה והחגים המקומיים ועשוי להתארך.
+          </p>
+          <p>
+            <strong>מומלץ להתחיל לפחות שבועיים לפני הנסיעה.</strong> הטיסה קרובה?{" "}
+            <a href={WHATSAPP_HREF} className="underline font-bold">פנו אלינו לפני ביצוע התשלום</a> כדי שנבדוק אם לוח הזמנים מתאים.
+          </p>
         </div>
       </section>
 
@@ -174,12 +208,12 @@ export default function VisaPage() {
           <h2 className="text-xl font-black text-[#1A2535] mb-5 text-center">מה צריך להכין?</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {[
-              { icon: "🛂", title: "צילום עמוד ראשי בדרכון", desc: "התמונה, שם מלא ומספר דרכון. קובץ JPG/PNG ברור." },
-              { icon: "📅", title: "תאריכי כניסה ויציאה מווייטנאם", desc: "תאריכים מתוכננים — ניתן לשנות לפני ביצוע התשלום." },
-              { icon: "🏨", title: "כתובת לינה ראשונה בווייטנאם", desc: "שם מלא של המלון ו/או הכתובת." },
-              { icon: "🌍", title: "נקודת כניסה", desc: "שדה תעופה, מעבר יבשתי, או נמל ים." },
-              { icon: "📧", title: "כתובת מייל", desc: "לשליחת הוויזה והעדכונים." },
-              { icon: "💳", title: "אמצעי תשלום", desc: "כרטיס אשראי/דביט לתשלום המחיר הכולל." },
+              { icon: "🛂", title: "צילום עמוד הפרטים בדרכון", desc: "צילום ברור ומלא של עמוד הפרטים האישיים." },
+              { icon: "🤳", title: "תמונת פנים", desc: "תמונה עדכנית וברורה על רקע לבן." },
+              { icon: "📅", title: "תאריכי הנסיעה המתוכננים", desc: "תאריכי כניסה ויציאה מווייטנאם." },
+              { icon: "🌍", title: "מעבר הכניסה המתוכנן", desc: "שדה תעופה, מעבר יבשתי, או נמל ים." },
+              { icon: "🏨", title: "כתובת מקום השהייה הראשון", desc: "שם מלא ו/או כתובת של מקום הלינה הראשון בווייטנאם." },
+              { icon: "📧", title: "פרטי קשר", desc: "כתובת מייל ומספר טלפון לעדכונים." },
             ].map((item) => (
               <div key={item.title} className="flex items-start gap-3 bg-white rounded-2xl p-4 border border-[#E5E4DC]">
                 <span className="text-2xl flex-shrink-0">{item.icon}</span>
@@ -199,16 +233,20 @@ export default function VisaPage() {
           <div className="flex items-start gap-4">
             <span className="text-3xl flex-shrink-0">🛡️</span>
             <div className="flex-1">
-              <div className="flex items-center gap-3 mb-2 flex-wrap">
-                <h2 className="text-lg font-black text-white">תוספת החזר כספי</h2>
-                <span className="bg-orange-500 text-white text-xs font-bold px-2.5 py-1 rounded-full whitespace-nowrap">+50 ₪</span>
+              <div className="flex items-start gap-3 mb-3 flex-wrap">
+                <h2 className="text-lg font-black text-white leading-snug">אפשרות להחזר מלא במקרה של דחייה</h2>
+                <span className="bg-orange-500 text-white text-xs font-bold px-2.5 py-1 rounded-full whitespace-nowrap self-start">תוספת של 50 ₪ לנוסע</span>
               </div>
-              <p className="text-white/70 text-sm leading-relaxed mb-4">
-                אם הבקשה תידחה על ידי רשות ההגירה הווייטנאמית — נחזיר לכם את עלות השירות שלנו. האגרה הממשלתית אינה ניתנת להחזר ואינה כלולה בהחזר זה.
+              <p className="text-white/70 text-sm leading-relaxed mb-3">
+                במקרה של דחייה רשמית של הבקשה בידי רשות ההגירה של וייטנאם, נחזיר את מלוא הסכום ששולם — כולל האגרה הממשלתית, דמי הטיפול ותוספת ההחזר.
               </p>
-              <p className="text-white/50 text-xs">
-                ניתן להוסיף בשלב ההזמנה.
+              <p className="text-white/50 text-xs leading-relaxed mb-4">
+                הזכאות מותנית במסירת פרטים מלאים ונכונים ומסמכים תקינים, ללא מידע כוזב או הסתרת מידע, ובכפוף לתנאי השירות.
               </p>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/60">
+                <span>כניסה אחת עם תוספת: <strong className="text-white">200 ₪</strong></span>
+                <span>כניסות מרובות עם תוספת: <strong className="text-white">280 ₪</strong></span>
+              </div>
             </div>
           </div>
         </div>
@@ -227,7 +265,7 @@ export default function VisaPage() {
         <div className="max-w-2xl mx-auto text-center">
           <h2 className="text-2xl md:text-3xl font-black text-white mb-3">מוכנים לצאת לדרך?</h2>
           <p className="text-white/60 text-sm mb-8 max-w-md mx-auto">
-            מלאו את השאלון, אנחנו נטפל בשאר. כל שאלה בדרך — אנחנו פה.
+            מלאו את השאלון, אנחנו נטפל בשאר.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center mb-8">
             <Link
@@ -235,11 +273,11 @@ export default function VisaPage() {
               className="inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-bold px-8 py-4 rounded-2xl text-base transition-colors"
               style={{ minHeight: '52px' }}
             >
-              <span>להגשת הוויזה שלי</span>
+              <span>מתחילים בקשה לוויזה</span>
               <span>←</span>
             </Link>
           </div>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 text-white/50 text-sm">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 text-white/50 text-sm mb-4">
             <a href={WHATSAPP_HREF} className="hover:text-white/80 transition-colors flex items-center gap-2">
               <span>📱</span>
               <span>WhatsApp: {WHATSAPP_DISPLAY}</span>
@@ -250,6 +288,7 @@ export default function VisaPage() {
               <span>{EMAIL_DISPLAY}</span>
             </a>
           </div>
+          <p className="text-white/40 text-xs">שלחו לנו הודעה בוואטסאפ או במייל ונחזור אליכם בהקדם.</p>
         </div>
       </section>
 
