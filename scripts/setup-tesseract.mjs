@@ -7,8 +7,9 @@
  * After running, all OCR scanning works without any CDN calls.
  * public/tesseract/ is in .gitignore — rerun this script after a fresh clone.
  */
-import { existsSync, mkdirSync, copyFileSync } from 'node:fs';
+import { existsSync, mkdirSync, copyFileSync, readFileSync, unlinkSync } from 'node:fs';
 import { createWriteStream } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { get as httpsGet } from 'node:https';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -93,6 +94,23 @@ await download(
   'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz',
   resolve(langDir, 'eng.traineddata.gz'),
 );
+
+// ---------------------------------------------------------------------------
+
+console.log('\n[4/4] Verifying language file integrity (SHA-256)');
+const EXPECTED_SHA256 = '45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91';
+const langFilePath = resolve(langDir, 'eng.traineddata.gz');
+const fileBytes = readFileSync(langFilePath);
+const actualHash = createHash('sha256').update(fileBytes).digest('hex');
+if (actualHash !== EXPECTED_SHA256) {
+  console.error(`  ✗ SHA-256 mismatch!`);
+  console.error(`    expected: ${EXPECTED_SHA256}`);
+  console.error(`    actual:   ${actualHash}`);
+  try { unlinkSync(langFilePath); } catch { /* ignore */ }
+  console.error('  Deleted corrupt file. Rerun to retry download.');
+  process.exit(1);
+}
+console.log(`  ✓ SHA-256 verified`);
 
 // ---------------------------------------------------------------------------
 

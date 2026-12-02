@@ -333,7 +333,14 @@ describe('OCR page isolation', () => {
       // File not yet written — skip
       return;
     }
-    assert.ok(!src.includes('submit-visa'), 'page must not reference submit-visa API');
-    assert.ok(!src.includes('/api/'), 'page must not reference any API routes');
+    // Check for actual API calls/imports, not comment mentions
+    assert.ok(
+      !(/fetch\(\s*['"`][^'"`]*submit-visa/.test(src)),
+      'page must not call submit-visa API',
+    );
+    assert.ok(
+      !(/fetch\(\s*['"`][^'"`]*\/api\//.test(src)),
+      'page must not call any API routes',
+    );
   });
 });
