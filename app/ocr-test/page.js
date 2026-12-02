@@ -12,9 +12,30 @@
 import { useState, useRef, useCallback } from 'react';
 import { parseMRZ } from '@/lib/mrz';
 
-const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
-const SUPPORTED_TYPES = new Set(['image/jpeg', 'image/png']);
-const SUPPORTED_LABEL = 'JPEG או PNG';
+const MAX_FILE_BYTES    = 5 * 1024 * 1024; // 5 MB
+const MAX_DIMENSION_PX  = 5000;            // pixels per side
+const MAX_MEGAPIXELS    = 25;              // total pixels
+const SUPPORTED_TYPES   = new Set(['image/jpeg', 'image/png']);
+const SUPPORTED_LABEL   = 'JPEG או PNG';
+
+function loadAndCheckDimensions(file) {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      if (img.width > MAX_DIMENSION_PX || img.height > MAX_DIMENSION_PX) {
+        resolve(`תמונה גדולה מדי: ${img.width}×${img.height}px. מקסימום ${MAX_DIMENSION_PX}px לכל צלע.`);
+      } else if ((img.width * img.height) > MAX_MEGAPIXELS * 1_000_000) {
+        resolve(`תמונה גדולה מדי: ${(img.width * img.height / 1_000_000).toFixed(1)}MP. מקסימום ${MAX_MEGAPIXELS}MP.`);
+      } else {
+        resolve(null);
+      }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve('לא ניתן לפענח את התמונה.'); };
+    img.src = url;
+  });
+}
 
 const TESSERACT_CONFIG = {
   workerPath: '/tesseract/worker.min.js',
@@ -100,19 +121,27 @@ export default function OcrTestPage() {
   // File selection
   // -------------------------------------------------------------------------
 
-  const handleFileChange = useCallback((e) => {
+  const handleFileChange = useCallback(async (e) => {
     const f = e.target.files?.[0];
+    const inputEl = e.target;
     setTypeError('');
     if (!f) return;
 
     if (!SUPPORTED_TYPES.has(f.type)) {
       setTypeError(`פורמט "${f.type || 'לא ידוע'}" אינו נתמך. יש להשתמש ב-${SUPPORTED_LABEL}.`);
-      e.target.value = '';
+      inputEl.value = '';
       return;
     }
     if (f.size > MAX_FILE_BYTES) {
       setTypeError(`הקובץ גדול מדי (${(f.size / 1024 / 1024).toFixed(1)} MB). מקסימום: 5 MB.`);
-      e.target.value = '';
+      inputEl.value = '';
+      return;
+    }
+
+    const dimErr = await loadAndCheckDimensions(f);
+    if (dimErr) {
+      setTypeError(dimErr);
+      inputEl.value = '';
       return;
     }
 
@@ -231,7 +260,7 @@ export default function OcrTestPage() {
         <div className="bg-[#1a2535] rounded-2xl p-5 mb-5 border border-[#c9a84c]/10">
           <h2 className="font-bold text-[#c9a84c] mb-3">1. בחירת תמונה</h2>
           <p className="text-xs text-[#f5f0e8]/40 mb-3">
-            {SUPPORTED_LABEL} בלבד • עד 5 MB • HEIC ופורמטים אחרים אינם נתמכים
+            {SUPPORTED_LABEL} בלבד • עד 5 MB • עד {MAX_DIMENSION_PX.toLocaleString()}px לכל צלע • HEIC ופורמטים אחרים אינם נתמכים
           </p>
           <input
             id="file-input"
