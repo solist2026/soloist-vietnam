@@ -770,7 +770,8 @@ export default function VisaPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [requestId, setRequestId] = useState('');
-  const [submitNote, setSubmitNote] = useState('');
+  const [isSimulation, setIsSimulation] = useState(false);
+  const isSubmittingRef = useRef(false);
 
   // OCR state
   const [ocrPhase, setOcrPhase] = useState('idle'); // 'idle' | 'scanning' | 'done' | 'error'
@@ -920,6 +921,9 @@ export default function VisaPage() {
   // ---------------------------------------------------------------------------
 
   const handleSubmit = async () => {
+    // Guard against double-submit (ref is synchronous, state update is not)
+    if (isSubmittingRef.current) return;
+    isSubmittingRef.current = true;
     setIsLoading(true);
     setError('');
 
@@ -949,17 +953,24 @@ export default function VisaPage() {
         body: JSON.stringify(payload),
       });
 
-      if (!res.ok) throw new Error('server error');
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || 'server error');
+      }
 
       const resData = await res.json();
-      if (IS_TEST_MODE && resData.requestId) setRequestId(resData.requestId);
-      if (IS_TEST_MODE && resData.note)      setSubmitNote(resData.note);
+      if (resData.requestId) setRequestId(resData.requestId);
+      if (resData.simulation) setIsSimulation(true);
 
       setSubmitted(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    } catch {
-      setError('אירעה שגיאה בשליחה. נסו שנית או פנו אלינו ישירות ב-soloistour@gmail.com');
+    } catch (err) {
+      const msg = err?.message && err.message !== 'server error'
+        ? err.message
+        : 'אירעה שגיאה בשליחה. נסו שנית או פנו אלינו ב-soloistour@gmail.com';
+      setError(msg);
     } finally {
+      isSubmittingRef.current = false;
       setIsLoading(false);
     }
   };
@@ -969,7 +980,36 @@ export default function VisaPage() {
   // ---------------------------------------------------------------------------
 
   if (submitted) {
-    // TEST mode success screen
+    // Simulation mode (dev — no API key): clearly distinct from real success
+    if (isSimulation) {
+      return (
+        <div className="inner-page min-h-screen pt-[88px] flex items-center justify-center">
+          <div className="text-center px-4 max-w-md">
+            <div className="text-7xl mb-4">🔧</div>
+            <div className="bg-red-500/15 border border-red-500/40 rounded-xl p-3 mb-5 text-sm text-red-300 font-semibold">
+              הדמיה בלבד — לא נשלח מייל, הבקשה לא נשמרה
+            </div>
+            <h1 className="text-2xl font-bold mb-3">מצב הדמיה (Dev)</h1>
+            <p className="text-[#f5f0e8]/60 leading-relaxed mb-3 text-sm">
+              אין מפתח RESEND_API_KEY מוגדר בסביבה זו. הטופס עבד תקין, אך המייל לא נשלח ולא נרשמה בקשה.
+            </p>
+            {requestId && (
+              <p className="text-xs font-mono bg-[#1a2535] rounded-lg px-4 py-2 inline-block mb-4 text-[#f5f0e8]/40">
+                מזהה מקומי: {requestId}
+              </p>
+            )}
+            <p className="text-xs text-amber-400/70 mb-5">
+              להפעלה מלאה: הגדירו RESEND_API_KEY ב-Vercel → Environment Variables
+            </p>
+            <a href="/" className="inline-block bg-[#c9a84c] text-[#0f1923] px-8 py-3 rounded-full font-bold hover:bg-[#b8963d] transition-colors">
+              חזרה לדף הבית
+            </a>
+          </div>
+        </div>
+      );
+    }
+
+    // TEST mode real success screen (email was actually sent)
     if (IS_TEST_MODE) {
       return (
         <div className="inner-page min-h-screen pt-[88px] flex items-center justify-center">
@@ -985,14 +1025,11 @@ export default function VisaPage() {
               </p>
             )}
             <p className="text-[#f5f0e8]/60 leading-relaxed mb-3">
-              הבקשה התקבלה על ידי ספק הדוא"ל.
+              ספק המייל קיבל את הבקשה — בדקו את תיבת הדואר (ואת ספאם) של soloistour@gmail.com
             </p>
-            <p className="text-xs text-[#f5f0e8]/35 mb-2">
-              קבלה על ידי הספק אינה מבטיחה הגעה לתיבת הדואר — בדקו ספאם
+            <p className="text-xs text-[#f5f0e8]/35 mb-5">
+              קבלה על ידי ספק הדוא"ל אינה מבטיחה הגעה לתיבת הדואר. ארן צריך לאשר קבלה ופתיחה בפועל.
             </p>
-            {submitNote && (
-              <p className="text-xs text-[#f5f0e8]/30 mb-5">{submitNote}</p>
-            )}
             <a href="/" className="inline-block bg-[#c9a84c] text-[#0f1923] px-8 py-3 rounded-full font-bold hover:bg-[#b8963d] transition-colors">
               חזרה לדף הבית
             </a>
@@ -1045,13 +1082,13 @@ export default function VisaPage() {
 
   return (
     <div className="inner-page min-h-screen pt-[88px]">
-      {/* Service inactive banner */}
-      <div className="bg-red-600 text-white text-center py-3 px-4 font-bold text-sm tracking-wide">
-        ⚠️ שירות הגשת ויזות אינו פעיל כרגע, בשלבי השקה. ניתן לבדוק את הטופס אך הבקשות לא יטופלו.
-      </div>
-      {IS_TEST_MODE && (
-        <div className="bg-yellow-600 text-[#0f1923] text-center py-2 px-4 font-bold text-xs tracking-wide">
-          🧪 גרסת בדיקה — שליחות מנותבות ל-TEST, לא תטופלנה
+      {IS_TEST_MODE ? (
+        <div className="bg-amber-500 text-[#0f1923] text-center py-3 px-4 font-bold text-sm tracking-wide">
+          🧪 המערכת בבדיקה — אין הגשת בקשות ללקוחות ואין חיוב. בדיקות פנימיות בלבד.
+        </div>
+      ) : (
+        <div className="bg-red-600 text-white text-center py-3 px-4 font-bold text-sm tracking-wide">
+          ⚠️ שירות הגשת ויזות אינו פעיל כרגע, בשלבי השקה. ניתן לבדוק את הטופס אך הבקשות לא יטופלו.
         </div>
       )}
       <div className="relative py-16 bg-gradient-to-b from-[#1a2535] to-[#0f1923] text-center">
