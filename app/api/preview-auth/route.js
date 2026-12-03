@@ -2,10 +2,12 @@
  * Validates the preview password and sets an httpOnly access cookie.
  * Called by the /preview-login form via a standard POST.
  */
+import { NextResponse } from 'next/server';
+
 export async function POST(request) {
   const previewSecret = process.env.PREVIEW_SECRET;
   if (!previewSecret) {
-    return Response.redirect(new URL('/', request.url));
+    return NextResponse.redirect(new URL('/', request.url));
   }
 
   let secret, from;
@@ -21,15 +23,18 @@ export async function POST(request) {
     const url = new URL('/preview-login', request.url);
     url.searchParams.set('error', '1');
     url.searchParams.set('from', from);
-    return Response.redirect(url, 303);
+    return NextResponse.redirect(url);
   }
 
   // Correct password → set cookie and redirect to original destination
   const dest = new URL(from.startsWith('/') ? from : '/', request.url);
-  const response = Response.redirect(dest, 303);
-  response.headers.set(
-    'Set-Cookie',
-    `pvt_ok=${previewSecret}; Path=/; Max-Age=86400; HttpOnly; SameSite=Lax; Secure`,
-  );
+  const response = NextResponse.redirect(dest);
+  response.cookies.set('pvt_ok', previewSecret, {
+    path: '/',
+    maxAge: 86400,
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: true,
+  });
   return response;
 }
