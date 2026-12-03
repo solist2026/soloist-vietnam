@@ -1,0 +1,9 @@
+{
+  "buildCommand": "node scripts/setup-tesseract.mjs && next build",
+  "headers": [
+    {
+      "source": "/tesseract/(.*).wasm",
+      "headers": [{ "key": "Content-Type", "value": "application/wasm" }]
+    }
+  ]
+}

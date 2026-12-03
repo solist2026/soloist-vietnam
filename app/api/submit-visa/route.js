@@ -19,6 +19,15 @@ function row(label, value) {
 }
 
 export async function POST(request) {
+  // Block production submissions during test/staging deployments.
+  // Set TEST_MODE_ACTIVE=true in Vercel → Preview environment variables.
+  if (process.env.TEST_MODE_ACTIVE === 'true') {
+    return Response.json(
+      { error: 'שירות הגשת ויזות אינו פעיל כרגע' },
+      { status: 503 },
+    );
+  }
+
   try {
     const data = await request.json();
 

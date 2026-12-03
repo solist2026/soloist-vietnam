@@ -40,4 +40,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-.vercel
+# tesseract.js experiment assets (regenerate with: node scripts/setup-tesseract.mjs)
+/public/tesseract/
