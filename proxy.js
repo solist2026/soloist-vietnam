@@ -11,14 +11,10 @@
  */
 import { NextResponse } from 'next/server';
 
-// Paths that must remain accessible without authentication
-const PUBLIC_PREFIXES = [
-  '/preview-login',
-  '/api/preview-auth',
-  '/_next/',
-  '/favicon.ico',
-  '/tesseract/',
-];
+// Paths protected when PREVIEW_SECRET is set (visa form + test API only)
+const VISA_PROTECTED = ['/visa/apply', '/api/submit-visa-test'];
+// Always public regardless of PREVIEW_SECRET
+const ALWAYS_PUBLIC   = ['/preview-login', '/api/preview-auth', '/_next/', '/favicon.ico', '/tesseract/'];
 
 export function proxy(request) {
   const previewSecret = process.env.PREVIEW_SECRET;
@@ -29,9 +25,10 @@ export function proxy(request) {
   const { pathname } = request.nextUrl;
 
   // Always allow public paths
-  if (PUBLIC_PREFIXES.some(p => pathname.startsWith(p))) {
-    return NextResponse.next();
-  }
+  if (ALWAYS_PUBLIC.some(p => pathname.startsWith(p))) return NextResponse.next();
+
+  // Only intercept visa-related routes — the rest of the site is unaffected
+  if (!VISA_PROTECTED.some(p => pathname.startsWith(p))) return NextResponse.next();
 
   // Check access cookie
   const cookie = request.cookies.get('pvt_ok')?.value;

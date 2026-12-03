@@ -110,6 +110,15 @@ export async function POST(request) {
     );
   }
 
+  // --- Preview secret enforcement (server-side, cannot be bypassed via direct API call) ---
+  const previewSecret = (process.env.PREVIEW_SECRET || '').trim();
+  if (previewSecret) {
+    const pvtOk = request.cookies.get('pvt_ok')?.value;
+    if (pvtOk !== previewSecret) {
+      return Response.json({ error: 'גישה אסורה' }, { status: 401 });
+    }
+  }
+
   // --- Body size guard (content-length header) ---
   const contentLength = parseInt(request.headers.get('content-length') || '0', 10);
   if (contentLength > MAX_BODY_BYTES) {

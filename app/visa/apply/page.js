@@ -133,6 +133,41 @@ const OCR_TO_FORM = [
 const IS_TEST_MODE = process.env.NEXT_PUBLIC_TEST_MODE === 'true';
 
 // ---------------------------------------------------------------------------
+// Browser-only image compression utilities (called only in event handlers)
+// ---------------------------------------------------------------------------
+
+function loadImage(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('לא ניתן לטעון תמונה')); };
+    img.src = url;
+  });
+}
+
+/** Resize and re-encode as JPEG; keep PDF files unchanged. */
+async function compressImageFile(file, { maxWidth = 1500, maxHeight = null, quality = 0.88, targetBytes = null } = {}) {
+  if (!file || file.type === 'application/pdf') return file;
+  const img = await loadImage(file);
+  let { width, height } = img;
+  if (maxWidth && width > maxWidth) { height = Math.round(height * maxWidth / width); width = maxWidth; }
+  if (maxHeight && height > maxHeight) { width = Math.round(width * maxHeight / height); height = maxHeight; }
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+  const tryBlob = (q) => new Promise(res => canvas.toBlob(res, 'image/jpeg', q));
+  let blob = await tryBlob(quality);
+  if (targetBytes && blob.size > targetBytes) blob = await tryBlob(0.75);
+  if (targetBytes && blob.size > targetBytes) blob = await tryBlob(0.60);
+  if (targetBytes && blob.size > targetBytes) {
+    throw new Error('הקובץ גדול מדי גם לאחר כיווץ. נסו תמונה קטנה יותר.');
+  }
+  return new File([blob], file.name.replace(/\.[^.]+$/, '.jpg'), { type: 'image/jpeg', lastModified: Date.now() });
+}
+
+// ---------------------------------------------------------------------------
 // Shared UI components
 // ---------------------------------------------------------------------------
 
@@ -440,7 +475,7 @@ function Step3({ formData, updateField }) {
 // File upload box
 // ---------------------------------------------------------------------------
 
-function FileUploadBox({ id, label, icon, value, onChange, accept, specs, required }) {
+function FileUploadBox({ id, label, icon, value, onChange, accept, specs, required, previewUrl, processing }) {
   return (
     <div className="flex flex-col gap-2">
       <label className="text-sm font-semibold text-[#f5f0e8]/80">
@@ -450,12 +485,24 @@ function FileUploadBox({ id, label, icon, value, onChange, accept, specs, requir
         value ? 'border-[#c9a84c]/60 bg-[#c9a84c]/5' : 'border-[#c9a84c]/20 bg-[#0f1923] hover:border-[#c9a84c]/50'
       }`}>
         <input type="file" accept={accept} onChange={onChange} className="hidden" id={id} />
-        <label htmlFor={id} className="cursor-pointer flex flex-col items-center gap-2">
-          <span className="text-3xl">{icon}</span>
-          {value ? (
-            <span className="text-[#c9a84c] text-sm font-semibold">✓ {value.name}</span>
+        <label htmlFor={id} className="cursor-pointer flex flex-col items-center gap-2 w-full">
+          {processing ? (
+            <span className="text-sm text-[#c9a84c] animate-pulse py-3">⏳ מכווץ תמונה...</span>
+          ) : previewUrl ? (
+            <>
+              <img src={previewUrl} alt="תצוגה מקדימה" className="max-h-32 max-w-full rounded-lg object-contain border border-[#c9a84c]/20" />
+              <span className="text-xs text-[#c9a84c]/70 mt-1">{value?.name}</span>
+              <span className="text-xs text-[#f5f0e8]/30">לחצו לשינוי</span>
+            </>
           ) : (
-            <span className="text-[#f5f0e8]/50 text-sm">לחצו להעלאת קובץ</span>
+            <>
+              <span className="text-3xl">{icon}</span>
+              {value ? (
+                <span className="text-[#c9a84c] text-sm font-semibold">✓ {value.name}</span>
+              ) : (
+                <span className="text-[#f5f0e8]/50 text-sm">לחצו להעלאת קובץ</span>
+              )}
+            </>
           )}
         </label>
       </div>
@@ -543,13 +590,9 @@ function Step4({
   formData, updateField,
   ocrPhase, ocrResult, ocrMsg,
   onScanPassport, onApplyOcrField, onDismissOcr,
-  onPassportFileChange,
+  onPassportFileChange, passportPreview, passportProcessing,
+  onPortraitFileChange, portraitPreview, portraitProcessing,
 }) {
-  const handlePortraitFile = (e) => {
-    const file = e.target.files?.[0];
-    if (file) updateField('portraitPhoto', file);
-  };
-
   const isPassportPdf = formData.passportPhoto?.type === 'application/pdf';
 
   return (
@@ -567,12 +610,14 @@ function Step4({
           label="תמונת פנים (פספורט)"
           icon="🤳"
           value={formData.portraitPhoto}
-          onChange={handlePortraitFile}
+          onChange={onPortraitFileChange}
           accept="image/jpeg,image/jpg,image/png"
           required
+          previewUrl={portraitPreview}
+          processing={portraitProcessing}
           specs={[
             'פנים מול המצלמה, רקע לבן בלבד',
-            'פורמט JPG או PNG, גודל מקסימלי 1MB',
+            'JPG / PNG — גם תמונות גדולות (מכווצות אוטומטית)',
             'ללא כובע, משקפיים שמשוניות או פרצוף',
             'תמונה עדכנית (לא יותר מ-6 חודשים)',
           ]}
@@ -587,9 +632,11 @@ function Step4({
           onChange={onPassportFileChange}
           accept="image/jpeg,image/jpg,image/png,application/pdf"
           required
+          previewUrl={passportPreview}
+          processing={passportProcessing}
           specs={[
             'עמוד הפרטים האישיים בלבד (עמוד הצילום)',
-            'פורמט JPG, PNG או PDF, גודל מקסימלי 2MB',
+            'JPG / PNG / PDF — תמונות מכווצות אוטומטית, PDF נשמר כמות שהוא',
             'כל הפרטים חייבים להיות קריאים וברורים',
             'ללא בליטות, אצבעות או צל',
           ]}
@@ -780,6 +827,13 @@ export default function VisaPage() {
   const workerRef = useRef(null);
   const scanIdRef = useRef(0);
 
+  const [portraitPreview, setPortraitPreview] = useState(null);
+  const [portraitProcessing, setPortraitProcessing] = useState(false);
+  const [passportPreview, setPassportPreview] = useState(null);
+  const [passportProcessing, setPassportProcessing] = useState(false);
+  const portraitPreviewRef = useRef(null);
+  const passportPreviewRef = useRef(null);
+
   const [formData, setFormData] = useState({
     visaType: 'single',
     processing: 'standard',
@@ -809,18 +863,44 @@ export default function VisaPage() {
 
   const updateField = (field, value) => setFormData(prev => ({ ...prev, [field]: value }));
 
-  // Terminate any active Tesseract worker on page unmount
+  // Terminate any active Tesseract worker on page unmount; revoke preview URLs
   useEffect(() => {
     return () => {
       if (workerRef.current) {
         workerRef.current.terminate().catch(() => {});
         workerRef.current = null;
       }
+      if (portraitPreviewRef.current) URL.revokeObjectURL(portraitPreviewRef.current);
+      if (passportPreviewRef.current) URL.revokeObjectURL(passportPreviewRef.current);
     };
   }, []);
 
   // ---------------------------------------------------------------------------
-  // Passport file change — clears OCR state and terminates any active scan
+  // Portrait file change — compress, preview, store processed file
+  // ---------------------------------------------------------------------------
+
+  const handlePortraitFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPortraitProcessing(true);
+    if (portraitPreviewRef.current) { URL.revokeObjectURL(portraitPreviewRef.current); portraitPreviewRef.current = null; }
+    setPortraitPreview(null);
+    try {
+      const processed = await compressImageFile(file, { maxWidth: 600, maxHeight: 800, quality: 0.88, targetBytes: 400 * 1024 });
+      const url = URL.createObjectURL(processed);
+      setPortraitPreview(url);
+      portraitPreviewRef.current = url;
+      updateField('portraitPhoto', processed);
+    } catch (err) {
+      setError('שגיאה בעיבוד תמונת הפנים: ' + err.message);
+      updateField('portraitPhoto', file);
+    } finally {
+      setPortraitProcessing(false);
+    }
+  };
+
+  // ---------------------------------------------------------------------------
+  // Passport file change — clears OCR state, compresses, preview
   // ---------------------------------------------------------------------------
 
   const handlePassportFileChange = async (e) => {
@@ -834,7 +914,24 @@ export default function VisaPage() {
     setOcrPhase('idle');
     setOcrResult(null);
     setOcrMsg('');
-    if (file) updateField('passportPhoto', file);
+    if (!file) return;
+    setPassportProcessing(true);
+    if (passportPreviewRef.current) { URL.revokeObjectURL(passportPreviewRef.current); passportPreviewRef.current = null; }
+    setPassportPreview(null);
+    try {
+      const processed = await compressImageFile(file, { maxWidth: 1500, quality: 0.90, targetBytes: 1000 * 1024 });
+      if (processed.type !== 'application/pdf') {
+        const url = URL.createObjectURL(processed);
+        setPassportPreview(url);
+        passportPreviewRef.current = url;
+      }
+      updateField('passportPhoto', processed);
+    } catch (err) {
+      setError('שגיאה בעיבוד צילום הדרכון: ' + err.message);
+      updateField('passportPhoto', file);
+    } finally {
+      setPassportProcessing(false);
+    }
   };
 
   // ---------------------------------------------------------------------------
@@ -1075,6 +1172,11 @@ export default function VisaPage() {
         onApplyOcrField={handleApplyOcrField}
         onDismissOcr={handleDismissOcr}
         onPassportFileChange={handlePassportFileChange}
+        passportPreview={passportPreview}
+        passportProcessing={passportProcessing}
+        onPortraitFileChange={handlePortraitFileChange}
+        portraitPreview={portraitPreview}
+        portraitProcessing={portraitProcessing}
       />
     ),
     5: <Step5 formData={formData} />,
