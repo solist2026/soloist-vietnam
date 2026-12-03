@@ -23,12 +23,12 @@ export async function POST(request) {
     const url = new URL('/preview-login', request.url);
     url.searchParams.set('error', '1');
     url.searchParams.set('from', from);
-    return NextResponse.redirect(url);
+    return NextResponse.redirect(url, 303);
   }
 
   // Correct password → set cookie and redirect to original destination
   const dest = new URL(from.startsWith('/') ? from : '/', request.url);
-  const response = NextResponse.redirect(dest);
+  const response = NextResponse.redirect(dest, 303);
   response.cookies.set('pvt_ok', previewSecret, {
     path: '/',
     maxAge: 86400,
